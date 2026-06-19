@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sydney Doro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      transition: background 0.6s ease;
+    }
+
+    body.work { background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); }
+    body.break { background: linear-gradient(135deg, #0a3d2e, #145a44, #1a7a5a); }
+
+    .container {
+      text-align: center;
+      color: #fff;
+      max-width: 500px;
+      width: 90%;
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      font-weight: 300;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .phase-label {
+      font-size: 1.1rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 40px;
+    }
+
+    .timer-ring {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 0 auto 40px;
+    }
+
+    .timer-ring svg {
+      transform: rotate(-90deg);
+      width: 280px;
+      height: 280px;
+    }
+
+    .timer-ring .bg {
+      fill: none;
+      stroke: rgba(255,255,255,0.1);
+      stroke-width: 6;
+    }
+
+    .timer-ring .progress {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s linear, stroke 0.6s ease;
+    }
+
+    body.work .progress { stroke: #e94560; }
+    body.break .progress { stroke: #4ecca3; }
+
+    .timer-display {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 4rem;
+      font-weight: 200;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 4px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .btn {
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      padding: 12px 32px;
+      border-radius: 50px;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.2s;
+      backdrop-filter: blur(4px);
+    }
+
+    .btn:hover { background: rgba(255,255,255,0.18); }
+    .btn:active { transform: scale(0.96); }
+
+    .btn.primary {
+      background: rgba(255,255,255,0.15);
+      border-color: rgba(255,255,255,0.5);
+    }
+
+    .sprints {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .sprint {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0.4;
+      transition: opacity 0.4s;
+    }
+
+    .sprint.active { opacity: 1; }
+    .sprint.done { opacity: 0.6; }
+
+    .sprint-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.5);
+      margin-bottom: 6px;
+      transition: all 0.3s;
+    }
+
+    .sprint.active .sprint-dot {
+      border-color: #fff;
+      box-shadow: 0 0 12px rgba(255,255,255,0.4);
+    }
+
+    .sprint.done .sprint-dot {
+      background: rgba(255,255,255,0.7);
+      border-color: rgba(255,255,255,0.7);
+    }
+
+    .sprint-label {
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      opacity: 0.8;
+    }
+
+    .done-screen {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .done-screen.visible {
+      display: block;
+    }
+
+    .done-screen h2 {
+      font-size: 2rem;
+      font-weight: 300;
+      margin-bottom: 12px;
+    }
+
+    .done-screen p {
+      opacity: 0.7;
+      margin-bottom: 30px;
+      font-size: 1.1rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="work">
+  <div class="container">
+    <h1>Sydney Doro</h1>
+
+    <div id="main-ui">
+      <div class="phase-label" id="phaseLabel">Sprint 1 &mdash; Focus</div>
+
+      <div class="timer-ring">
+        <svg viewBox="0 0 280 280">
+          <circle class="bg" cx="140" cy="140" r="124"/>
+          <circle class="progress" id="progressRing" cx="140" cy="140" r="124"/>
+        </svg>
+        <div class="timer-display" id="timerDisplay">60:00</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="startBtn">Start</button>
+        <button class="btn" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="sprints" id="sprintDots"></div>
+    </div>
+
+    <div class="done-screen" id="doneScreen">
+      <h2>All sprints complete!</h2>
+      <p>You crushed it. Time to recharge.</p>
+      <button class="btn primary" id="restartBtn">Start Over</button>
+    </div>
+  </div>
+
+  <script>
+    const SCHEDULE = [
+      { work: 60, break: 15 },
+      { work: 45, break: 10 },
+      { work: 30, break: 10 },
+    ];
+
+    const circumference = 2 * Math.PI * 124;
+    const progressRing = document.getElementById('progressRing');
+    progressRing.style.strokeDasharray = circumference;
+    progressRing.style.strokeDashoffset = 0;
+
+    let currentSprint = 0;
+    let isBreak = false;
+    let timeLeft = SCHEDULE[0].work * 60;
+    let totalTime = timeLeft;
+    let running = false;
+    let interval = null;
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const phaseLabel = document.getElementById('phaseLabel');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const sprintDots = document.getElementById('sprintDots');
+    const doneScreen = document.getElementById('doneScreen');
+    const mainUI = document.getElementById('main-ui');
+    const restartBtn = document.getElementById('restartBtn');
+
+    function buildDots() {
+      sprintDots.innerHTML = SCHEDULE.map((s, i) => `
+        <div class="sprint ${i === 0 ? 'active' : ''}" data-i="${i}">
+          <div class="sprint-dot"></div>
+          <div class="sprint-label">${s.work}m</div>
+        </div>
+      `).join('');
+    }
+    buildDots();
+
+    function updateDisplay() {
+      const m = Math.floor(timeLeft / 60);
+      const s = timeLeft % 60;
+      timerDisplay.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.title = `${timerDisplay.textContent} — Sydney Doro`;
+
+      const fraction = 1 - (timeLeft / totalTime);
+      progressRing.style.strokeDashoffset = circumference * (1 - fraction);
+    }
+
+    function updatePhaseLabel() {
+      if (isBreak) {
+        phaseLabel.textContent = `Sprint ${currentSprint + 1} — Break`;
+        document.body.className = 'break';
+      } else {
+        phaseLabel.textContent = `Sprint ${currentSprint + 1} — Focus`;
+        document.body.className = 'work';
+      }
+    }
+
+    function playBeep() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 200, 400].forEach(delay => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = isBreak ? 660 : 880;
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.3, ctx.currentTime + delay / 1000);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + delay / 1000 + 0.3);
+        osc.start(ctx.currentTime + delay / 1000);
+        osc.stop(ctx.currentTime + delay / 1000 + 0.3);
+      });
+    }
+
+    function tick() {
+      timeLeft--;
+      if (timeLeft < 0) {
+        playBeep();
+        if (isBreak) {
+          document.querySelectorAll('.sprint')[currentSprint].classList.remove('active');
+          document.querySelectorAll('.sprint')[currentSprint].classList.add('done');
+          currentSprint++;
+          if (currentSprint >= SCHEDULE.length) {
+            clearInterval(interval);
+            running = false;
+            mainUI.style.display = 'none';
+            doneScreen.classList.add('visible');
+            document.body.className = 'break';
+            return;
+          }
+          isBreak = false;
+          timeLeft = SCHEDULE[currentSprint].work * 60;
+          totalTime = timeLeft;
+          document.querySelectorAll('.sprint')[currentSprint].classList.add('active');
+        } else {
+          isBreak = true;
+          timeLeft = SCHEDULE[currentSprint].break * 60;
+          totalTime = timeLeft;
+        }
+        updatePhaseLabel();
+      }
+      updateDisplay();
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (running) {
+        clearInterval(interval);
+        running = false;
+        startBtn.textContent = 'Resume';
+      } else {
+        interval = setInterval(tick, 1000);
+        running = true;
+        startBtn.textContent = 'Pause';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearInterval(interval);
+      running = false;
+      currentSprint = 0;
+      isBreak = false;
+      timeLeft = SCHEDULE[0].work * 60;
+      totalTime = timeLeft;
+      startBtn.textContent = 'Start';
+      updatePhaseLabel();
+      updateDisplay();
+      buildDots();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      doneScreen.classList.remove('visible');
+      mainUI.style.display = 'block';
+      resetBtn.click();
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
