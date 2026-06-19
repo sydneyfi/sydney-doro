@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sydney Doro</title>
+  <meta name="description" content="A minimal pomodoro timer with structured work sprints and breaks.">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -186,17 +187,17 @@
     <div id="main-ui">
       <div class="phase-label" id="phaseLabel">Sprint 1 &mdash; Focus</div>
 
-      <div class="timer-ring">
-        <svg viewBox="0 0 280 280">
+      <div class="timer-ring" role="timer" aria-label="Pomodoro timer" aria-live="polite">
+        <svg viewBox="0 0 280 280" aria-hidden="true">
           <circle class="bg" cx="140" cy="140" r="124"/>
           <circle class="progress" id="progressRing" cx="140" cy="140" r="124"/>
         </svg>
-        <div class="timer-display" id="timerDisplay">60:00</div>
+        <div class="timer-display" id="timerDisplay" aria-atomic="true">60:00</div>
       </div>
 
       <div class="controls">
-        <button class="btn primary" id="startBtn">Start</button>
-        <button class="btn" id="resetBtn">Reset</button>
+        <button class="btn primary" id="startBtn" aria-label="Start timer">Start</button>
+        <button class="btn" id="resetBtn" aria-label="Reset timer">Reset</button>
       </div>
 
       <div class="sprints" id="sprintDots"></div>
@@ -205,7 +206,7 @@
     <div class="done-screen" id="doneScreen">
       <h2>All sprints complete!</h2>
       <p>You crushed it. Time to recharge.</p>
-      <button class="btn primary" id="restartBtn">Start Over</button>
+      <button class="btn primary" id="restartBtn" aria-label="Start over">Start Over</button>
     </div>
   </div>
 
